@@ -1,5 +1,8 @@
 # 01010101.ai agent skill and thin SDK
 
+![PyPI](https://img.shields.io/pypi/v/01010101) ![npm](https://img.shields.io/npm/v/%4001010101ai%2Fsdk) ![License](https://img.shields.io/badge/license-MIT-blue)
+
+
 Public-surface helpers for 01010101.ai: an agent skill package plus thin Python and JavaScript clients.
 
 Scope: documented public calls and offline signed-receipt verification shape only. No keys are embedded. Any namespace token is supplied by the caller at runtime, never stored, logged, or committed by this package.
