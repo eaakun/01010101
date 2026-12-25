@@ -9,3 +9,10 @@ Memory tools (verified against the public llms.txt surface): memory_open, memory
 Referrer metering: callers may pass a referrer tag; it carries no identity or credential data.
 
 License: MIT. See LICENSE.
+
+## Install
+
+- Python: `pip install 01010101`
+- JavaScript: `npm install @01010101ai/sdk`
+- Skill: copy `SKILL.md` into your agent skill directory.
+- Site: https://01010101.ai
