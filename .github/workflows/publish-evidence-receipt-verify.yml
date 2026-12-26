@@ -1,26 +1,38 @@
-# Publish evidence-receipt-verify to PyPI via Trusted Publishing (OIDC).
+# Publish evidence-receipt-verify via Trusted Publishing (OIDC).
 #
-# PyPI pending publisher alignment (fields must match exactly):
-#   PyPI project name: evidence-receipt-verify
-#   Owner:             eaakun
-#   Repository name:   01010101
-#   Workflow name:     publish-evidence-receipt-verify.yml
-#   Environment:       (none - this workflow declares no environment;
-#                       adding one later requires updating the PyPI
-#                       publisher configuration to match)
+# Pending publisher alignment (fields must match exactly on both
+# TestPyPI and PyPI):
+#   Project name:    evidence-receipt-verify
+#   Owner:           eaakun
+#   Repository name: 01010101
+#   Workflow name:   publish-evidence-receipt-verify.yml
+#   Environment:     (none - this workflow declares no environment;
+#                     adding one later requires updating the
+#                     publisher configuration to match)
 #
 # No API token is used or stored: the publish job mints a short-lived
-# OIDC credential through id-token: write, scoped to this workflow.
+# OIDC credential through id-token: write.
 #
 # Release gate: manual dispatch only. Nothing publishes on push or
-# tag. Dispatching this workflow is the release act and happens only
-# after the release checklist gates pass. The package source is
-# expected at distribution/pypi in this repository at dispatch time.
+# tag. The target input defaults to test (TestPyPI); publishing to
+# production PyPI requires explicitly selecting target=pypi at
+# dispatch time. Dispatching this workflow is the release act and
+# happens only after the release checklist gates pass. The package
+# source lives at distribution/pypi in this repository.
 
-name: Publish evidence-receipt-verify to PyPI
+name: Publish evidence-receipt-verify
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: "Publish target (test = TestPyPI, pypi = production PyPI)"
+        required: true
+        default: test
+        type: choice
+        options:
+          - test
+          - pypi
 
 permissions:
   contents: read
@@ -44,7 +56,7 @@ jobs:
           path: dist/
 
   publish:
-    name: Publish to PyPI
+    name: Publish (${{ inputs.target }})
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -57,3 +69,4 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+          repository-url: ${{ inputs.target == 'test' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
