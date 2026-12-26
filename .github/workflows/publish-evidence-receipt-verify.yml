@@ -1,0 +1,59 @@
+# Publish evidence-receipt-verify to PyPI via Trusted Publishing (OIDC).
+#
+# PyPI pending publisher alignment (fields must match exactly):
+#   PyPI project name: evidence-receipt-verify
+#   Owner:             eaakun
+#   Repository name:   01010101
+#   Workflow name:     publish-evidence-receipt-verify.yml
+#   Environment:       (none - this workflow declares no environment;
+#                       adding one later requires updating the PyPI
+#                       publisher configuration to match)
+#
+# No API token is used or stored: the publish job mints a short-lived
+# OIDC credential through id-token: write, scoped to this workflow.
+#
+# Release gate: manual dispatch only. Nothing publishes on push or
+# tag. Dispatching this workflow is the release act and happens only
+# after the release checklist gates pass. The package source is
+# expected at distribution/pypi in this repository at dispatch time.
+
+name: Publish evidence-receipt-verify to PyPI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build distribution/pypi --outdir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
