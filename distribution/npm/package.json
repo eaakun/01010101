@@ -1,0 +1,16 @@
+{
+  "name": "@01010101ai/evidence-receipt-verify",
+  "version": "0.1.0",
+  "description": "Offline verifier for 01010101.ai signed evidence receipts. Node standard library only, no network.",
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "main": "index.js",
+  "bin": {
+    "evidence-receipt-verify": "cli.js"
+  },
+  "files": ["index.js", "cli.js", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "keywords": ["evidence", "receipt", "jws", "ed25519", "verification", "agent"],
+  "homepage": "https://01010101.ai",
+  "publishConfig": { "access": "public" }
+}

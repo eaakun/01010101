@@ -1,0 +1,39 @@
+# Publish @01010101ai/evidence-receipt-verify to npm.
+#
+# Release gate: manual dispatch only. Nothing publishes on push
+# or tag. Dispatching this workflow is the release act and
+# happens only after the repository secret NPM_TOKEN is in place
+# (filled by the user in repository settings; no credential
+# transits chat or this repository) and release is explicitly
+# approved. The package source lives at distribution/npm in
+# this repository; see distribution/npm/RELEASE_CHECKLIST.md.
+
+name: Publish @01010101ai/evidence-receipt-verify (npm)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - name: Check package metadata and pack contents
+        working-directory: distribution/npm
+        run: |
+          node -e "const p=require('./package.json'); if(p.name!=='@01010101ai/evidence-receipt-verify') throw new Error('unexpected name '+p.name); if(p.license!=='Apache-2.0') throw new Error('unexpected license'); if(!p.files.includes('LICENSE')) throw new Error('LICENSE not in files'); console.log(p.name+'@'+p.version+' license='+p.license);"
+          test -f LICENSE
+          npm pack --dry-run
+      - name: Publish
+        working-directory: distribution/npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
