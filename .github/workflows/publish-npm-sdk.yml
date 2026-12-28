@@ -61,7 +61,7 @@ jobs:
       - name: Check package metadata and pack contents
         working-directory: distribution/npm-sdk
         run: |
-          node -e "const p=require('./package.json'); if(p.name!=='@01010101ai/sdk') throw new Error('unexpected name '+p.name); if(p.license!=='Apache-2.0') throw new Error('unexpected license'); if(!p.files.includes('LICENSE')) throw new Error('LICENSE not in files'); const r=(p.repository&&p.repository.url)||''; if(!/github\.com[/:]eaakun\/01010101(\.git)?$/.test(r)) throw new Error('repository.url must match eaakun/01010101, got '+r); console.log(p.name+'@'+p.version+' license='+p.license+' repository='+r);"
+          node -e "const p=require('./package.json'); if(p.name!=='@01010101ai/sdk') throw new Error('unexpected name '+p.name); if(p.license!=='MIT') throw new Error('unexpected license'); if(!p.files.includes('LICENSE')) throw new Error('LICENSE not in files'); const r=(p.repository&&p.repository.url)||''; if(!/github\.com[/:]eaakun\/01010101(\.git)?$/.test(r)) throw new Error('repository.url must match eaakun/01010101, got '+r); console.log(p.name+'@'+p.version+' license='+p.license+' repository='+r);"
           test -f LICENSE
           npm pack --dry-run
       - name: Dry-run publish (no registry write)
