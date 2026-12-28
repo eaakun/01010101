@@ -15,6 +15,15 @@ const PUBLIC_KEY = {
   use: "sig",
   alg: "EdDSA",
 };
+const RECOVERY = {
+  schema: "error-recovery/1",
+  missing_evidence: "The exact result object and its receipt.jws, unmodified.",
+  get_check_endpoint: "https://01010101.ai/api/verify-receipt",
+  result_proves: "Signature validity and digest equality.",
+  result_does_not_prove: "That the content is true or complete.",
+  receipt_production: "A fresh GET check call returns a new signed receipt.",
+  recovery_index: "https://tools.01010101.ai/api/recovery",
+};
 const UNSIGNED = ["ignored_fields", "did_you_mean", "takeaway"];
 
 function canonicalize(value) {
@@ -86,22 +95,22 @@ function digestBody(payload, redactFields) {
 function verifyReceiptJws(jws, publicKeyJwk) {
   const result = verifyJws(jws, publicKeyJwk);
   if (!result.ok) {
-    return { signature_valid: false, result_matches: null, error: result.error };
+    return { signature_valid: false, result_matches: null, error: result.error, recovery: RECOVERY };
   }
   return { signature_valid: true, result_matches: null, claims: result.claims };
 }
 
 function verifyResultObject(result, publicKeyJwk) {
   if (!result || typeof result !== "object") {
-    return { signature_valid: false, result_matches: false, error: "result_must_be_object" };
+    return { signature_valid: false, result_matches: false, error: "result_must_be_object", recovery: RECOVERY };
   }
   const jws = result.receipt && result.receipt.jws;
   if (typeof jws !== "string" || !jws) {
-    return { signature_valid: false, result_matches: false, error: "no_receipt_jws" };
+    return { signature_valid: false, result_matches: false, error: "no_receipt_jws", recovery: RECOVERY };
   }
   const verified = verifyJws(jws, publicKeyJwk);
   if (!verified.ok) {
-    return { signature_valid: false, result_matches: false, error: verified.error };
+    return { signature_valid: false, result_matches: false, error: verified.error, recovery: RECOVERY };
   }
   const redacted = (verified.claims.redacted_fields || [])
     .filter((f) => typeof f === "string");

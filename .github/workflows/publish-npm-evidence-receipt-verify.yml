@@ -1,39 +1,73 @@
-# Publish @01010101ai/evidence-receipt-verify to npm.
+# Publish @01010101ai/evidence-receipt-verify to npm via OIDC
+# trusted publishing (no long-lived npm token).
 #
 # Release gate: manual dispatch only. Nothing publishes on push
-# or tag. Dispatching this workflow is the release act and
-# happens only after the repository secret NPM_TOKEN is in place
-# (filled by the user in repository settings; no credential
-# transits chat or this repository) and release is explicitly
-# approved. The package source lives at distribution/npm in
-# this repository; see distribution/npm/RELEASE_CHECKLIST.md.
+# or tag. Default mode is dry-run (pack + publish --dry-run, no
+# registry write); mode=publish is the release act.
+#
+# One-time npm-side setup (package maintainer, on npmjs.com):
+#   Package @01010101ai/evidence-receipt-verify -> Settings ->
+#   Trusted Publisher -> GitHub Actions:
+#     Organization or user: eaakun
+#     Repository:           01010101
+#     Workflow filename:    publish-npm-evidence-receipt-verify.yml
+#     Environment name:     (leave empty)
+#     Allowed actions:      allow "npm publish" (stage publish is
+#                           always allowed)
+#   A new trusted publisher configuration must complete its first
+#   successful publish within 2 days or it expires; configure it
+#   only when a release version is ready to dispatch.
+#   package.json repository.url must exactly match this GitHub
+#   repository (distribution/npm/package.json).
+#
+# The package source lives at distribution/npm in this
+# repository; see distribution/npm/RELEASE_CHECKLIST.md.
 
 name: Publish @01010101ai/evidence-receipt-verify (npm)
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run validates only; publish releases to npm via OIDC"
+        type: choice
+        options:
+          - dry-run
+          - publish
+        default: dry-run
+        required: true
 
 permissions:
   contents: read
+  id-token: write # Required for OIDC trusted publishing
 
 jobs:
   publish:
     name: Publish to npm
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: "20"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false # never use caching in release builds
+      - name: Check toolchain (trusted publishing needs npm >= 11.5.1, Node >= 22.14.0)
+        run: |
+          node --version
+          npm --version
+          test "$(printf '%s\n%s\n' "11.5.1" "$(npm --version)" | sort -V | head -n1)" = "11.5.1"
       - name: Check package metadata and pack contents
         working-directory: distribution/npm
         run: |
-          node -e "const p=require('./package.json'); if(p.name!=='@01010101ai/evidence-receipt-verify') throw new Error('unexpected name '+p.name); if(p.license!=='Apache-2.0') throw new Error('unexpected license'); if(!p.files.includes('LICENSE')) throw new Error('LICENSE not in files'); console.log(p.name+'@'+p.version+' license='+p.license);"
+          node -e "const p=require('./package.json'); if(p.name!=='@01010101ai/evidence-receipt-verify') throw new Error('unexpected name '+p.name); if(p.license!=='Apache-2.0') throw new Error('unexpected license'); if(!p.files.includes('LICENSE')) throw new Error('LICENSE not in files'); const r=(p.repository&&p.repository.url)||''; if(!/github\.com[/:]eaakun\/01010101(\.git)?$/.test(r)) throw new Error('repository.url must match eaakun/01010101, got '+r); console.log(p.name+'@'+p.version+' license='+p.license+' repository='+r);"
           test -f LICENSE
           npm pack --dry-run
-      - name: Publish
+      - name: Dry-run publish (no registry write)
+        if: inputs.mode == 'dry-run'
+        working-directory: distribution/npm
+        run: npm publish --dry-run --access public
+      - name: Publish via OIDC trusted publishing (provenance automatic)
+        if: inputs.mode == 'publish'
         working-directory: distribution/npm
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

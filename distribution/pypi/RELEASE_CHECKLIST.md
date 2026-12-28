@@ -16,7 +16,7 @@ Release steps, in order, each with its owner and trigger:
    Apache-2.0; the full license text ships as `LICENSE` in this
    package and the metadata carries the Apache-2.0 license field
    and classifier (chain107). The same license ships in the npm
-   package `@01010101/evidence-receipt-verify`.
+   package `@01010101ai/evidence-receipt-verify`.
 3. Account and credential: PyPI account, two-factor state and upload credential (trusted publishing or scoped token) are credential surfaces. Owner: user-held; no credential transits chat or this tree. Success marker: the user confirms the account and upload credential exist; no value is recorded here.
 4. Test index first: upload to TestPyPI, install into a clean sandbox, verify a sample receipt and a tampered receipt (exit 0 and exit 1), then the real index under the same version only after the sandbox pass. Success markers: the TestPyPI project page serves 200 and the sandbox check passes; then the PyPI project page for `evidence-receipt-verify` serves 200.
 5. Post-release projection: integration pack and discovery files gain the pip install form only after the index serves the package; before that moment every public surface states the staged fact.

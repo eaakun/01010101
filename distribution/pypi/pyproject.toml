@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evidence-receipt-verify"
-version = "0.1.0"
+version = "0.1.1"
 description = "Offline verifier for 01010101.ai signed evidence receipts. Standard library only, no network."
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -21,6 +21,7 @@ classifiers = [
 Homepage = "https://01010101.ai"
 Discovery = "https://01010101.ai/llms.txt"
 IntegrationPack = "https://01010101.ai/integrate/"
+Repository = "https://github.com/eaakun/01010101"
 
 [project.scripts]
 evidence-receipt-verify = "evidence_receipt_verify.cli:main_entry"

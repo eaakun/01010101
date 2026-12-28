@@ -1,0 +1,30 @@
+{
+  "name": "@01010101ai/sdk",
+  "version": "0.1.1",
+  "description": "Thin public-surface client for 01010101.ai agent memory tools and offline receipt verification.",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agent",
+    "mcp",
+    "memory",
+    "receipts"
+  ],
+  "files": [
+    "index.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://01010101.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eaakun/01010101.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

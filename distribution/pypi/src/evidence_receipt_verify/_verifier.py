@@ -49,6 +49,7 @@ import json
 import math
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 
 ISSUER = "https://01010101.ai"
 PUBLIC_KEY = {
@@ -353,6 +354,41 @@ def _bool(value):
     return "true" if value else "false"
 
 
+STALE_HOURS = {
+    "check_email_auth": 24, "check_security_headers": 6,
+    "check_package": 24, "check_link_signals": 24,
+    "check_dns_security": 24, "check_oidc_discovery": 24,
+    "check_passkey_readiness": 24, "check_domain_squatting": 24,
+    "check_dependency_vulns": 24, "check_password_exposure": 24,
+}
+
+
+def _parse_time(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(
+        tzinfo=timezone.utc)
+
+
+def stale_state(claims):
+    """(stale, stale_after) from signed claim or iat+window."""
+    parsed = _parse_time(claims.get("stale_after"))
+    if parsed is None:
+        issued = _parse_time(claims.get("iat"))
+        hours = STALE_HOURS.get(claims.get("tool"))
+        if issued is not None and hours is not None:
+            parsed = issued + timedelta(hours=hours)
+    if parsed is None:
+        return None, None
+    return datetime.now(timezone.utc) > parsed, parsed.astimezone(
+        timezone.utc).replace(microsecond=0).isoformat().replace(
+            "+00:00", "Z")
+
+
 def main(argv):
     args = argv[1:]
     result = None
@@ -383,6 +419,22 @@ def main(argv):
         return 2
 
     ok, claims = verify_jws(jws)
+    if ok and result is None:
+        print("verification_warning: READ FIRST: the result "
+              "digest was NOT recomputed in this form, so "
+              "signature_valid covers the signed claims only; "
+              "do not cite it as a verified result.")
+    if ok:
+        stale, stale_after = stale_state(claims)
+        if stale is True:
+            print("verification_warning: STALE: this receipt "
+                  "is past its stale_after time; it still "
+                  "verifies as evidence of what was output "
+                  "then, but must not be cited as current.")
+        print("stale: " + ("unknown" if stale is None
+                           else _bool(stale)))
+        if stale_after:
+            print("stale_after: " + stale_after)
     print("signature_valid: " + _bool(ok))
     if not ok:
         if result is not None:
@@ -405,6 +457,11 @@ def main(argv):
     matches = digest == claims.get("result_sha256")
     print("result_digest: " + digest)
     print("result_matches: " + _bool(matches))
+    if not matches:
+        print("verification_warning: DO NOT cite "
+              "signature_valid as verified: result_matches is "
+              "false, so this result is not the output the "
+              "receipt signed.")
     return 0 if matches else 1
 
 
