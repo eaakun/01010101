@@ -1,6 +1,6 @@
 {
   "name": "@01010101ai/sdk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Thin public-surface client for 01010101.ai agent memory tools and offline receipt verification.",
   "type": "module",
   "main": "index.mjs",

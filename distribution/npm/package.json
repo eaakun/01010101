@@ -1,6 +1,6 @@
 {
   "name": "@01010101ai/evidence-receipt-verify",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Offline verifier for 01010101.ai signed evidence receipts. Node standard library only, no network.",
   "license": "Apache-2.0",
   "type": "commonjs",

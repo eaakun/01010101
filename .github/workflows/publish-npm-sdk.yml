@@ -67,12 +67,8 @@ jobs:
       - name: Dry-run publish (no registry write)
         if: inputs.mode == 'dry-run'
         working-directory: distribution/npm-sdk
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --dry-run --access public
       - name: Publish via OIDC trusted publishing (provenance automatic)
         if: inputs.mode == 'publish'
         working-directory: distribution/npm-sdk
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public
